@@ -6,7 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.bpareja.pomodorotec.utils.DataSyncManager
+import com.bpareja.pomodorotec.wear.utils.DataSyncManager
 import com.bpareja.pomodorotec.wear.presentation.datalayer.DataReceiver
 
 class WearPomodoroViewModel(private val dataReceiver: DataReceiver) : ViewModel() {
