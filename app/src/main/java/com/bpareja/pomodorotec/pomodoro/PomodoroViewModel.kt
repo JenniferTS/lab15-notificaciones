@@ -144,9 +144,17 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun pauseTimer() {
+        if (_isRunning.value != true) return // ya estaba en pausa o sin iniciar
         countDownTimer?.cancel()
         _isRunning.value = false
-        // Actualizar notificación si quieres aquí
+        // La misma notificación se actualiza con el botón Reanudar, sin sonar de nuevo
+        showNotification("En pausa", "", running = false, alertOnce = true)
+    }
+
+    fun resumeTimer() {
+        if (_isRunning.value == true) return
+        startTimer()
+        showNotification("Reanudado", "", running = true, alertOnce = true)
     }
 
     fun resetTimer() {
@@ -158,6 +166,8 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         _timeLeft.value = PomodoroConfig.format(timeRemainingInMillis)
         _progress.value = 0f
         _isSkipBreakButtonVisible.value = false
+        // Terminar quita la notificación que quedaba en la barra
+        NotificationManagerCompat.from(context).cancel(MainActivity.NOTIFICATION_ID)
         // Actualizar widget aquí también si quieres
         updateWidgetData()
     }
@@ -184,7 +194,12 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
 
     // ----------------- NOTIFICACIÓN AVANZADA ------------------------
 
-    private fun showNotification(title: String, message: String) {
+    private fun showNotification(
+        title: String,
+        message: String,
+        running: Boolean = true,
+        alertOnce: Boolean = false
+    ) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
         }
@@ -192,14 +207,16 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        val customTitle = when (_currentPhase.value) {
-            Phase.FOCUS -> "🎯 ¡Tiempo de Concentración!"
-            Phase.BREAK -> "☕ ¡Momento de Descanso!"
+        val customTitle = when {
+            !running -> "⏸ En pausa"
+            _currentPhase.value == Phase.FOCUS -> "🎯 ¡Tiempo de Concentración!"
+            _currentPhase.value == Phase.BREAK -> "☕ ¡Momento de Descanso!"
             else -> title
         }
-        val customMessage = when (_currentPhase.value) {
-            Phase.FOCUS -> "💪 ¡Mantén el enfoque! Sesión de ${PomodoroConfig.format(totalTimeInMillis)}"
-            Phase.BREAK -> "🧘‍♂️ ¡Relájate unos minutos! Descanso de ${PomodoroConfig.format(totalTimeInMillis)}"
+        val customMessage = when {
+            !running -> "Quedan ${PomodoroConfig.format(timeRemainingInMillis)}. Toca Reanudar para seguir."
+            _currentPhase.value == Phase.FOCUS -> "💪 ¡Mantén el enfoque! Sesión de ${PomodoroConfig.format(totalTimeInMillis)}"
+            _currentPhase.value == Phase.BREAK -> "🧘‍♂️ ¡Relájate unos minutos! Descanso de ${PomodoroConfig.format(totalTimeInMillis)}"
             else -> message
         }
         val bigImage = BitmapFactory.decodeResource(
@@ -246,20 +263,25 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            // Cuenta regresiva que corre sola en la notificación
-            .setUsesChronometer(true)
+            // Cuenta regresiva que corre sola en la notificación (solo mientras corre el tiempo)
+            .setUsesChronometer(running)
             .setChronometerCountDown(true)
             .setWhen(System.currentTimeMillis() + timeRemainingInMillis)
-            .setShowWhen(true)
+            .setShowWhen(running)
+            .setOnlyAlertOnce(alertOnce)
             .setColor(notificationColor)
             .setColorized(true)
             .setProgress(100, progress, false)
-            // Botones
-            .addAction(R.drawable.baseline_pause_circle_24, "Pausar", pausePendingIntent)
-            .addAction(R.drawable.ic_resume, "Reanudar", resumePendingIntent)
-            .addAction(R.drawable.ic_stop, "Terminar", endPendingIntent)
 
-        if (_currentPhase.value == Phase.BREAK) {
+        // Botones: Pausar si corre, Reanudar si está en pausa
+        if (running) {
+            builder.addAction(R.drawable.baseline_pause_circle_24, "Pausar", pausePendingIntent)
+        } else {
+            builder.addAction(R.drawable.ic_resume, "Reanudar", resumePendingIntent)
+        }
+        builder.addAction(R.drawable.ic_stop, "Terminar", endPendingIntent)
+
+        if (_currentPhase.value == Phase.BREAK && running) {
             builder.addAction(
                 R.drawable.ic_skip,
                 "Saltar Descanso",
