@@ -64,6 +64,7 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
     val isSkipBreakButtonVisible by viewModel.isSkipBreakButtonVisible.observeAsState(false) // Visibilidad del botón saltar
     var isDarkTheme by remember { mutableStateOf(false) }             // Control del tema oscuro
     val progress by viewModel.progress.observeAsState(0f)             // Progreso de la barra (0f a 1f)
+    val testMode by viewModel.testMode.observeAsState(false)          // Modo prueba (tiempos cortos)
 
     // Contenedor principal con tema
     PomodoroTecTheme(darkTheme = isDarkTheme) {
@@ -73,29 +74,45 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
                 .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp)
         ) {
-            // Switch de tema oscuro en la esquina superior derecha
-            Row(
+            // Interruptores en la esquina superior derecha
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalAlignment = Alignment.End
             ) {
-                Text(
-                    text = "Modo oscuro",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(end = 8.dp),
-                    fontSize = 14.sp
-                )
-                Switch(
-                    checked = isDarkTheme,
-                    onCheckedChange = { isDarkTheme = it },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.primary,
-                        checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
-                        uncheckedThumbColor = MaterialTheme.colorScheme.onBackground,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Modo oscuro",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(end = 8.dp),
+                        fontSize = 14.sp
                     )
-                )
+                    Switch(
+                        checked = isDarkTheme,
+                        onCheckedChange = { isDarkTheme = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.primary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onBackground,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    )
+                }
+                // Modo prueba: 20 s de concentración y 10 s de descanso
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Modo prueba",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(end = 8.dp),
+                        fontSize = 14.sp
+                    )
+                    Switch(
+                        checked = testMode,
+                        onCheckedChange = { viewModel.setTestMode(it) },
+                        enabled = !isRunning
+                    )
+                }
             }
             // Contenido principal centrado
             Column(
