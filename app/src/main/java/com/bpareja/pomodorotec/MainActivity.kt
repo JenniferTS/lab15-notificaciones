@@ -29,26 +29,12 @@ class MainActivity : ComponentActivity() {
             PomodoroScreen(viewModel)
         }
         // Crear el canal de notificaciones
-        createNotificationChannel()
+        PomodoroNotifications.createChannels(this)
         // Solicitar permiso para notificaciones en Android 13+
         requestNotificationPermission()
 
         }
 
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Canal Pomodoro"
-            val descriptionText = "Notificaciones para el temporizador Pomodoro"
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
-                description = descriptionText
-            }
-            val notificationManager: NotificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
-        }
-    }
 
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -66,7 +52,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val CHANNEL_ID = "pomodoro_channel"
         private const val REQUEST_CODE = 1
         const val NOTIFICATION_ID = 1
     }

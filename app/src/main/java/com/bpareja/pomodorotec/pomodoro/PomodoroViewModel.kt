@@ -16,6 +16,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.bpareja.pomodorotec.MainActivity
+import com.bpareja.pomodorotec.PomodoroNotifications
 import com.bpareja.pomodorotec.PomodoroReceiver
 import com.bpareja.pomodorotec.R
 import com.bpareja.pomodorotec.utils.DataSyncManager
@@ -240,7 +241,7 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
 
         val progress = ((timeRemainingInMillis * 100) / totalTimeInMillis).toInt()
 
-        val builder = NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, PomodoroNotifications.channelFor(_currentPhase.value))
             .setSmallIcon(
                 if (_currentPhase.value == Phase.FOCUS) R.drawable.baseline_center_focus_strong_24
                 else R.drawable.baseline_free_breakfast_24
