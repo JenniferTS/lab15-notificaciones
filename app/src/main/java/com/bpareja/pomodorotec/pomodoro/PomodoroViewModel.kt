@@ -197,10 +197,9 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
             Phase.BREAK -> "☕ ¡Momento de Descanso!"
             else -> title
         }
-        val formattedTime = _timeLeft.value?.let { if (it != "00:00") it else "Finalizado" } ?: "25:00"
         val customMessage = when (_currentPhase.value) {
-            Phase.FOCUS -> "⏰ Restan $formattedTime\n💪 ¡Mantén el enfoque!"
-            Phase.BREAK -> "⏰ Restan $formattedTime\n🧘‍♂️ ¡Relájate unos minutos!"
+            Phase.FOCUS -> "💪 ¡Mantén el enfoque! Sesión de ${PomodoroConfig.format(totalTimeInMillis)}"
+            Phase.BREAK -> "🧘‍♂️ ¡Relájate unos minutos! Descanso de ${PomodoroConfig.format(totalTimeInMillis)}"
             else -> message
         }
         val bigImage = BitmapFactory.decodeResource(
@@ -247,6 +246,11 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            // Cuenta regresiva que corre sola en la notificación
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setWhen(System.currentTimeMillis() + timeRemainingInMillis)
+            .setShowWhen(true)
             .setColor(notificationColor)
             .setColorized(true)
             .setProgress(100, progress, false)
