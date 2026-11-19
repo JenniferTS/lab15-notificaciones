@@ -114,6 +114,12 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
                     )
                 }
             }
+            // Aviso si el usuario no dio permiso de notificaciones
+            NotificationPermissionBanner(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 110.dp)
+            )
             // Contenido principal centrado
             Column(
                 modifier = Modifier
