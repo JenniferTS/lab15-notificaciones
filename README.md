@@ -1,3 +1,25 @@
+# Lab 15 - Notificaciones (PomodoroTec)
+
+Fork del proyecto PomodoroTec de los docentes (https://github.com/BparejaTec/PomodoroTec) para el laboratorio 15 de Programación en Móviles (Tecsup). Alumna: Sharon Jennifer Trujillo Sulca, Grupo D, Ciclo 4.
+
+## Cómo abrirlo
+
+1. Abrir la carpeta en Android Studio (Ladybug o más nuevo, JDK 17) y esperar el Sync de Gradle.
+2. Elegir el módulo `app` y un emulador Pixel con Android 13 o superior (API 33+) para que salga el permiso de notificaciones.
+3. Ejecutar. En Android 13+ la app pide el permiso POST_NOTIFICATIONS al abrirse.
+
+Desde consola: `./gradlew assembleDebug`.
+
+## Modo prueba
+
+Para ver las notificaciones del final de cada fase sin esperar 25 minutos, activar el interruptor **Modo prueba** (arriba a la derecha): la concentración dura 20 s y el descanso 10 s. Los tiempos están en `PomodoroConfig.kt`.
+
+## Cambios del lab
+
+Ver el historial de commits y los tags: `parte-guiada`, `ejercicio1`, `ejercicio2` y `pruebas`.
+
+---
+
 # PomodoroTec
 Aquí tienes una guía para crear un archivo README atractivo y completo para tu proyecto Pomodoro en Android. He incluido secciones clave que son útiles para describir la funcionalidad, el propósito y la estructura del proyecto, así como instrucciones de instalación y captura de pantalla de ejemplo.
 
